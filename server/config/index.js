@@ -29,6 +29,13 @@ const config = Object.freeze({
     algorithm: 'HS256',
     expiresIn: process.env.JWT_EXPIRES_IN || '1d',
   }),
+  authRateLimit: Object.freeze({
+    windowMs: 15 * 60 * 1000,
+    // Disabled in tests unless a test sets AUTH_RATE_LIMIT_MAX explicitly.
+    max: process.env.AUTH_RATE_LIMIT_MAX !== undefined
+      ? Number(process.env.AUTH_RATE_LIMIT_MAX)
+      : (env === 'test' ? 0 : 20),
+  }),
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   sendGridKey: process.env.SENDGRID_API_KEY || process.env.sendGridKey,
 });
