@@ -2,5 +2,13 @@
   "presets": [
       "@babel/preset-env",
       "@babel/react"
+  ],
+  "overrides": [
+    {
+      "test": ["./server", "./swagger.js"],
+      "presets": [
+        ["@babel/preset-env", { "targets": { "node": "22" } }]
+      ]
+    }
   ]
 }
