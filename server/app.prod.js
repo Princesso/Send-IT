@@ -12,6 +12,7 @@ import userRoute from './routes/users'
 import authRoute from './routes/auth'
 import config from './config'
 import migrate from './db/schema'
+import { errorHandler, notFound } from './middleware/errorHandler'
 
 app.set('views', path.join(__dirname, 'views'));
 
@@ -42,9 +43,8 @@ app.get('/', (req, res) => {
   return res.status(200).json({ msg: 'Welcome to Send-It API.'});
 });
 
-app.use(function (err, req, res, next) {
-  res.status(500).send('Something broke!')
-})
+app.use(notFound)
+app.use(errorHandler)
 
 const port = config.port;
 
