@@ -25,6 +25,15 @@ const UsersRepository = {
     return rows[0];
   },
 
+  /** The owner of a parcel, for notifications. */
+  async findByParcelId(parcelId) {
+    const { rows } = await query(
+      `SELECT u.id, u.firstname, u.email FROM users u JOIN parcels p ON p.placedby = u.id WHERE p.id = $1`,
+      [parcelId]
+    );
+    return rows[0];
+  },
+
   async findById(id) {
     const { rows } = await query(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = $1`, [id]);
     return rows[0];

@@ -1,12 +1,9 @@
-import Auth from '../controllers/UsersController'
 import chai from 'chai'
 import chaiHttp from 'chai-http'
 import app from '../app'
-import assert from 'assert'
 
-let should = chai.should();
+chai.should()
 chai.use(chaiHttp)
-const request = chai.request(app)
 
 describe ('User Endpoint Tests', () => {
   afterEach((done) => {

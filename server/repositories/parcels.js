@@ -41,19 +41,23 @@ const ParcelsRepository = {
     return rows[0];
   },
 
+  /** Cancel only while the order is still pending. */
   async cancel(id, userId) {
     const { rows } = await query(
       `UPDATE parcels SET status = 'canceled'
-       WHERE id = $1 AND placedby = $2
+       WHERE id = $1 AND placedby = $2 AND status = 'pending'
        RETURNING *`,
       [id, userId]
     );
     return rows[0];
   },
 
+  /** Change the destination only while the order is still pending. */
   async changeDestination(id, userId, toAddress) {
     const { rows } = await query(
-      'UPDATE parcels SET toaddress = $1 WHERE id = $2 AND placedby = $3 RETURNING *',
+      `UPDATE parcels SET toaddress = $1
+       WHERE id = $2 AND placedby = $3 AND status = 'pending'
+       RETURNING *`,
       [toAddress, id, userId]
     );
     return rows[0];

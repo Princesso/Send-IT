@@ -1,6 +1,5 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import sgMail from '@sendgrid/mail'
 import config from '../config'
 
 const Helper = {
@@ -20,16 +19,6 @@ const Helper = {
     );
     return token;
   },
-  sendEmail() {
-     sgMail.setApiKey(config.sendGridKey);
-     const mail = {
-       to: "sannimicheal.se@gmail.com",
-       from: 'Send-IT <egbunaoluebube@gmail.com',
-       subject: `Dear customer`,
-       html: "Your PDO has been updated",
-     };
-     sgMail.send(mail);
-  }
 }
 
 export default Helper;

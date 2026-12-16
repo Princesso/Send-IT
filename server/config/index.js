@@ -29,8 +29,20 @@ const config = Object.freeze({
     algorithm: 'HS256',
     expiresIn: process.env.JWT_EXPIRES_IN || '1d',
   }),
+  authRateLimit: Object.freeze({
+    windowMs: 15 * 60 * 1000,
+    // Disabled in tests unless a test sets AUTH_RATE_LIMIT_MAX explicitly.
+    max: process.env.AUTH_RATE_LIMIT_MAX !== undefined
+      ? Number(process.env.AUTH_RATE_LIMIT_MAX)
+      : (env === 'test' ? 0 : 20),
+  }),
+  // Comma-separated list of allowed browser origins, or '*' (the default).
+  corsOrigins: (process.env.CORS_ORIGINS || '*').split(',').map((o) => o.trim()).filter(Boolean),
+  bodyLimit: process.env.BODY_LIMIT || '100kb',
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   sendGridKey: process.env.SENDGRID_API_KEY || process.env.sendGridKey,
+  // Sender address, which must be a verified SendGrid sender. No default.
+  mailFrom: process.env.MAIL_FROM,
 });
 
 export default config;

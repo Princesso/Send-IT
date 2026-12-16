@@ -5,8 +5,7 @@ module.exports = {
       title: "SEND IT API",
       description: "An API for making and sending parcel delivery orders"
   },
-  schemes: ["https"],
-  host: "https://sendit-pro.herokuapp.com/",
+  schemes: ["https", "http"],
   basePath: "/api/v1/",
   tags: [
       {
@@ -121,6 +120,20 @@ module.exports = {
           }
       },
       "/parcels": {
+          get: {
+              tags: ["Parcels"],
+              summary: "Get parcel delivery orders",
+              consumes: ["application/x-www-form-urlencoded"],
+              parameters: [
+                  {
+                      name: "Bearer",
+                      in: "header",
+                      description: "Authorization token",
+                      required: true,
+                      type: "string"
+                  }
+              ]
+          },
           post: {
               tags: ["Parcels"],
               summary: "Work with parcel delivery orders",
@@ -164,22 +177,6 @@ module.exports = {
                       description: "There Was an Error creating the parcel delivery order"
                   }
               }
-          }
-      },
-      "/parcels": {
-          get: {
-              tags: ["Parcels"],
-              summary: "Get parcel delivery orders",
-              consumes: ["application/x-www-form-urlencoded"],
-              parameters: [
-                  {
-                      name: "Bearer",
-                      in: "header",
-                      description: "Authorization token",
-                      required: true,
-                      type: "string"
-                  }
-              ]
           }
       },
       "/parcels/:id": {

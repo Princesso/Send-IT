@@ -1,5 +1,6 @@
 import Parcels from '../repositories/parcels'
-import Helper from '../helpers/helper'
+import Users from '../repositories/users'
+import { notifyParcelStatus } from './mailer'
 import HttpError from '../errors/HttpError'
 import {
   createParcelsSchema,
@@ -39,13 +40,23 @@ const ParcelsService = {
     return user.isAdmin ? Parcels.findById(id) : Parcels.findByIdForOwner(id, user.id)
   },
 
-  cancel(user, id) {
-    return Parcels.cancel(id, user.id)
+  /** Only the owner can cancel, and only while the order is pending. */
+  async cancel(user, id) {
+    const parcel = await Parcels.cancel(id, user.id)
+    if (!parcel && await Parcels.findByIdForOwner(id, user.id)) {
+      throw HttpError.badRequest('Only pending parcel delivery orders can be cancelled')
+    }
+    return parcel
   },
 
-  changeDestination(user, id, body) {
+  /** Only the owner can reroute, and only while the order is pending. */
+  async changeDestination(user, id, body) {
     assertValid(destinationSchema(body))
-    return Parcels.changeDestination(id, user.id, body.toAddress)
+    const parcel = await Parcels.changeDestination(id, user.id, body.toAddress)
+    if (!parcel && await Parcels.findByIdForOwner(id, user.id)) {
+      throw HttpError.badRequest('Only pending parcel delivery orders can change destination')
+    }
+    return parcel
   },
 
   changeCurrentLocation(id, body) {
@@ -56,7 +67,15 @@ const ParcelsService = {
   async changeStatus(id, body) {
     assertValid(changeStatusSchema(body))
     const parcel = await Parcels.changeStatus(id, body.status)
-    if (parcel) Helper.sendEmail()
+    if (parcel) {
+      // Notification failures must not fail the status update.
+      try {
+        const owner = await Users.findByParcelId(parcel.id)
+        if (owner) await notifyParcelStatus(owner, parcel)
+      } catch (error) {
+        console.error('Could not notify the parcel owner:', error.message)
+      }
+    }
     return parcel
   },
 }
