@@ -5,8 +5,7 @@ module.exports = {
       title: "SEND IT API",
       description: "An API for making and sending parcel delivery orders"
   },
-  schemes: ["https"],
-  host: "https://sendit-pro.herokuapp.com/",
+  schemes: ["https", "http"],
   basePath: "/api/v1/",
   tags: [
       {
