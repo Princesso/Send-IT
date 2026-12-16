@@ -1,5 +1,4 @@
-import moment from 'moment'
-import db  from '../config'
+import ParcelsRepository from '../repositories/parcels'
 import dotenv from 'dotenv'
 import Helper from '../helpers/helper'
 import {
@@ -18,7 +17,7 @@ class Parcels {
       placedBy: req.user,
       weight: req.body.weight,
       weightmetric: 'kg',
-      sentOn: moment(new Date()),
+      sentOn: new Date(),
       status: 'pending',
       fromAddress: req.body.fromAddress,
       toAddress: req.body.toAddress,
@@ -32,15 +31,12 @@ class Parcels {
       return res.status(400).json({"status": res.statusCode, "message": fieldError});
     }
 
-    const query = `INSERT INTO parcels (placedby,weight,weightmetric,senton,status,fromaddress,toaddress,currentlocation,itemname, recipient) 
-                  VALUES('${newOrder.placedBy}','${newOrder.weight}','${newOrder.weightmetric}','${newOrder.sentOn}','${newOrder.status}','${newOrder.fromAddress}'
-                  ,'${newOrder.toAddress}','${newOrder.currentLocation}','${newOrder.itemName}','${newOrder.recipient}') returning *`
-    db.query(query)
-    .then((result) => {
-      if(result.rowCount === 0) {
+    ParcelsRepository.create(newOrder)
+    .then((parcel) => {
+      if(!parcel) {
         return res.status(500).json({ "status": res.statusCode, "Message": 'An error occured while trying to save your order ensure that weight is a valid number and Address are not empty'})
-      } else if(result.rowCount >= 1) {
-        return res.status(201).json({"status": res.statusCode, "message": "New parcel added successfuly", "data": result.rows[0]});
+      } else {
+        return res.status(201).json({"status": res.statusCode, "message": "New parcel added successfuly", "data": parcel});
       }
     })
     .catch((error) => {
@@ -50,13 +46,12 @@ class Parcels {
 
   static getAll(req, res) {
       if(!req.adminStatus) {
-        const query =  `SELECT * FROM parcels where placedBy ='${req.user}'`
-        db.query(query)
-        .then((result) => {
-          if(result.rowCount === 0) {
+        ParcelsRepository.findByOwner(req.user)
+        .then((parcels) => {
+          if(parcels.length === 0) {
             return res.status(204).json({ "status": res.statusCode, "error": 'You have not created any parcels'})
-          } else if (result.rowCount >= 1) {
-            res.status(200).json({"status": res.statusCode, "data": result.rows});
+          } else {
+            res.status(200).json({"status": res.statusCode, "data": parcels});
           }
         })
         .catch((error) => {
@@ -64,13 +59,12 @@ class Parcels {
         })
 
       } else {
-        const query =  `SELECT * FROM parcels`
-        db.query(query)
-        .then((result) => {
-          if(result.rowCount === 0) {
+        ParcelsRepository.findAll()
+        .then((parcels) => {
+          if(parcels.length === 0) {
             return res.status(204).json({ "status": res.statusCode, "error": 'No Parcels'})
-          } else if (result.rowCount >= 1) {
-            res.status(200).json({"status": res.statusCode, "data": result.rows});
+          } else {
+            res.status(200).json({"status": res.statusCode, "data": parcels});
           }
         })
         .catch((error) => {
@@ -82,13 +76,12 @@ class Parcels {
     static getOne(req, res) {
      let id = req.params.id
     if (!req.adminStatus) {
-      const query = `SELECT * FROM parcels WHERE ID='${id}'and placedBy='${req.user}'`
-      db.query(query)
-        .then((result) => {
-          if(result.rowCount === 0) {
+      ParcelsRepository.findByIdForOwner(id, req.user)
+        .then((parcel) => {
+          if(!parcel) {
             return res.status(400).json({ "status": res.statusCode, "error": 'You do not own such parcel delivery order'})
-          } else if (result.rowCount >= 1) {
-            res.status(200).json({"status": res.statusCode, "data": result.rows[0]});
+          } else {
+            res.status(200).json({"status": res.statusCode, "data": parcel});
           }
         })
         .catch((error) => {
@@ -96,13 +89,12 @@ class Parcels {
         })
       
     } else {
-      const query = `SELECT * FROM parcels WHERE ID='${id}'`
-      db.query(query)
-        .then((result) => {
-          if(result.rowCount === 0) {
+      ParcelsRepository.findById(id)
+        .then((parcel) => {
+          if(!parcel) {
             return res.status(204).json({ "status": res.statusCode, "error": 'No such parcel'})
-          } else if (result.rowCount >= 1) {
-            res.status(200).json({"status": res.statusCode, "data": result.rows[0]});
+          } else {
+            res.status(200).json({"status": res.statusCode, "data": parcel});
           }
         })
         .catch((error) => {
@@ -113,14 +105,12 @@ class Parcels {
 
   static cancel(req, res) {
     const id = req.params.id;
-    const newStatus = 'canceled';
-    const query = `UPDATE parcels SET status='${newStatus}' WHERE id='${id}' and placedby='${req.user}' returning *`
-    db.query(query)
-        .then((result) => {
-          if(result.rowCount === 0) {
+    ParcelsRepository.cancel(id, req.user)
+        .then((parcel) => {
+          if(!parcel) {
             return res.status(400).json({ "status": 400, "error": 'Only parcel owners can cancel their delivery order'})
-          } else if (result.rowCount >= 1) {
-           return res.status(200).json({"status": 200, "message": "Your parcel delivery order has been cancelled ", "data": result.rows[0] });
+          } else {
+           return res.status(200).json({"status": 200, "message": "Your parcel delivery order has been cancelled ", "data": parcel });
           }
         })
         .catch((error) => {
@@ -135,13 +125,12 @@ class Parcels {
       return res.status(400).json({ "status": 400, "error": fieldError})
     }
     const newDestination = req.body.toAddress
-    const query = `UPDATE parcels SET toAddress='${newDestination}' WHERE id='${id}' AND placedby='${req.user}' returning *`
-    db.query(query)
-    .then((result) => {
-      if(result.rowCount === 0) {
+    ParcelsRepository.changeDestination(id, req.user, newDestination)
+    .then((parcel) => {
+      if(!parcel) {
         return res.status(204).json({ "status": 204, "error": 'Only parcel owners can change order destination'})
-      } else if (result.rowCount >= 1) {
-        return res.status(200).json({"status": 200, "Message": "The destination has been changed successfully ", "data": result.rows[0]});
+      } else {
+        return res.status(200).json({"status": 200, "Message": "The destination has been changed successfully ", "data": parcel});
       }
     })
     .catch((error) => {
@@ -159,13 +148,12 @@ class Parcels {
 
       }
       const currentLocation = req.body.currentLocation
-      const query = `UPDATE parcels SET toaddress='${currentLocation}' WHERE id='${id}' returning *` 
-      db.query(query)
-      .then((result) => {
-        if(result.rowCount === 0) {
+      ParcelsRepository.changeCurrentLocation(id, currentLocation)
+      .then((parcel) => {
+        if(!parcel) {
           return res.status(204).json({ "status": 204, "error": 'No such parcel'})
-        } else if (result.rowCount >= 1) {
-          res.status(200).json({"status": 200, "Message": "The current location of the order has been updated successfully ", "data": result.rows[0] });
+        } else {
+          res.status(200).json({"status": 200, "Message": "The current location of the order has been updated successfully ", "data": parcel });
         }
     })
     .catch((error) => {
@@ -185,12 +173,11 @@ static changeStatus(req, res) {
       return res.status(400).json({ "status": res.statusCode, "error": fieldError})
     }
     const status = req.body.status
-    const query = `UPDATE parcels SET status='${status}' WHERE id='${id}' AND status='pending'` 
-    db.query(query)
-  .then((result) => {
-    if(result.rowCount === 0) {
+    ParcelsRepository.changeStatus(id, status)
+  .then((parcel) => {
+    if(!parcel) {
       return res.status(400).json({ "status": 400, "error": 'This parcel delivery order might have been cancelled or delivered'})
-    } else if (result.rowCount >= 1) {
+    } else {
       Helper.sendEmail()
       res.status(200).json({"status": 200, "Message": "The status of the parcel has been changed successfully "});
     }

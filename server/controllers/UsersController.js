@@ -1,5 +1,5 @@
-import moment from 'moment'
-import db from '../config'
+import Users from '../repositories/users'
+import Parcels from '../repositories/parcels'
 import dotenv from 'dotenv'
 import Helper from '../helpers/helper'
 import {
@@ -24,24 +24,17 @@ class User {
       othernames: req.body.othernames,
       email: req.body.email,
       username: req.body.username,
-      registered: moment(new Date()),
-      isAdmin: 'false',
+      registered: new Date(),
+      isAdmin: false,
       password: hashedPassword
     };
     const fieldError = signUpSchema(newUser)
     if (fieldError) {
       return res.status(500).send({'message': fieldError})
     }
-    const query = `INSERT INTO users (firstname,lastname,othernames,email,username,registered,isAdmin,password) 
-                    VALUES('${newUser.firstname}','${newUser.lastname}','${newUser.othernames}','${newUser.email}','${newUser.username}',
-                    '${newUser.registered}','${newUser.isAdmin}','${newUser.password}')`
-    db.query(query)
-    .then((result) => {
-      if(result.rowCount >=1) {
-        res.status(200).json({"status":200,"message":"User saved successfully"})
-      } else if (result.rowCount === 0) {
-        res.status(500).json({"staus": 500, "message": "The user could not be saved"})
-      }
+    Users.create(newUser)
+    .then(() => {
+      res.status(200).json({"status":200,"message":"User saved successfully"})
     })
     .catch((error)=>{
       console.log(error)
@@ -57,18 +50,17 @@ class User {
         email: req.body.email,
         password: req.body.password,
       }
-      const query = `SELECT * FROM users WHERE email='${loginData.email}'`
-      db.query(query)
-      .then((result) => {
-        if(result.rowCount ==0) {
+      Users.findByEmail(loginData.email)
+      .then((user) => {
+        if(!user) {
           res.status(400).json({ "status": 400, "error": 'An error occured while trying to log you in Check your details again'})
-        } else if (result.rowCount >=1) {
-            if(!Helper.comparePassword(result.rows[0].password, req.body.password)) {
+        } else {
+            if(!Helper.comparePassword(user.password, req.body.password)) {
               return res.status(400).json({ 'message': 'The credentials you provided are incorrect' });
             } else {
-              loginData.userId=result.rows[0].id
-              loginData.isAdmin=result.rows[0].isadmin
-              loginData.username=result.rows[0].firstname
+              loginData.userId=user.id
+              loginData.isAdmin=user.isadmin
+              loginData.username=user.firstname
               delete(loginData.password)
               const token = Helper.generateToken(loginData);
               return res.status(200).json({ "token": token, "message": "Login successful" });
@@ -82,14 +74,13 @@ class User {
   }
 
   static getAll (req, res) {
-    const query = 'SELECT * FROM users'
     if(req.adminStatus){
-      db.query(query)
-      .then((result) => {
-        if (result.rowCount ===0) {
+      Users.findAll()
+      .then((users) => {
+        if (users.length ===0) {
           res.status(204).json({"status": 204, "message": "No Users Found"})
-        } else if (result.rowCount >=1 ) {
-            res.json({"status": 200, "data": result.rows})
+        } else {
+            res.json({"status": 200, "data": users})
         }
       })
       .catch((error) => {
@@ -102,13 +93,12 @@ class User {
   static getOne (req, res) {
     let id = req.params.id
     if(req.adminStatus) {
-      const query = `SELECT * FROM users WHERE ID='${id}'`
-      db.query(query)
-      .then((result) => {
-        if (result.rowCount ===0) {
+      Users.findById(id)
+      .then((user) => {
+        if (!user) {
           res.status(204).json({"status": 204, "message": "No Such User Found"})
-        } else if (result.rowCount >=1 ) {
-            res.json({"status": 200, "data": result.rows})
+        } else {
+            res.json({"status": 200, "data": [user]})
         }
       })
       .catch((error) => {
@@ -121,13 +111,12 @@ class User {
   static getUserParcels (req, res) {
     const id = req.params.id
     if(req.adminStatus) {
-      const query = `SELECT * FROM parcels WHERE placedBy='${id}'`
-      db.query(query)
-      .then((result) => {
-        if (result.rowCount ===0) {
+      Parcels.findByOwner(id)
+      .then((parcels) => {
+        if (parcels.length ===0) {
           res.status(400).json({"status": 400, "message": "User has no parcel delivery orders"})
-        } else if (result.rowCount >=1 ) {
-            res.status(200).json({"status": 200, "data": result.rows})
+        } else {
+            res.status(200).json({"status": 200, "data": parcels})
         }
       })
       .catch((error) => {
@@ -140,13 +129,11 @@ class User {
   static makeAdmin(req, res) {
     if (req.adminStatus) {
       const id = req.params.id;
-      const adminstatus = true
-      const query = `UPDATE users SET isadmin='${adminstatus}' WHERE id='${id}' RETURNING *` 
-      db.query(query)
-      .then((result) => {
-        if(result.rowCount === 0) {
+      Users.makeAdmin(id)
+      .then((user) => {
+        if(!user) {
           return res.status(204).json({ "status": 204, "error": 'No such User'})
-        } else if (result.rowCount >= 1) {
+        } else {
           res.status(200).json({"status": 200, "Message": "The user has been made an Admin successfully "});
         }
       })
