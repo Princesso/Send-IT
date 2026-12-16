@@ -27,6 +27,7 @@ const config = Object.freeze({
   jwt: Object.freeze({
     secret: process.env.SECRET,
     algorithm: 'HS256',
+    expiresIn: process.env.JWT_EXPIRES_IN || '1d',
   }),
   sendGridKey: process.env.SENDGRID_API_KEY || process.env.sendGridKey,
 });

@@ -22,6 +22,11 @@ describe('JWT handling', () => {
     expect(jwt.decode(token, { complete: true }).header.alg).to.equal('HS256')
   })
 
+  it('issues tokens that expire within a day by default', () => {
+    const { iat, exp } = jwt.decode(token)
+    expect(exp - iat).to.be.at.most(24 * 60 * 60)
+  })
+
   it('rejects unsigned "alg: none" tokens', async () => {
     const forged = jwt.sign({ userId: fixtures.admin.id, isAdmin: true }, null, { algorithm: 'none' })
     const res = await api().get('/api/v1/users').set('Authorization', bearer(forged))
