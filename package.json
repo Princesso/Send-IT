@@ -10,8 +10,6 @@
     "start:prod": "node dist/app.prod.js",
     "start:prod1": "node dist/server/app.prod.js",
     "build": "babel server -d dist",
-    "coveralls": "cat ./coverage/lcov.info | ./node_modules/.bin/coveralls",
-    "coverage": "nyc report --reporter=text-lcov | coveralls && nyc report --reporter=lcov",
     "test:coverage": "c8 --reporter=text --reporter=lcov --include='server/**' --exclude='server/test/**' npm test"
   },
   "keywords": [],
@@ -46,7 +44,6 @@
     "chai": "^4.2.0",
     "chai-http": "^4.2.0",
     "cors": "^2.8.5",
-    "coveralls": "^3.0.2",
     "dotenv": "^6.1.0",
     "express": "^4.22.3",
     "joi": "^14.0.6",
