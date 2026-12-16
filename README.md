@@ -1,10 +1,9 @@
 [![CI](https://github.com/Princesso/Send-IT/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Princesso/Send-IT/actions/workflows/ci.yml)
-[![Coverage Status](https://coveralls.io/repos/github/Princesso/Send-IT/badge.svg?branch=develop)](https://coveralls.io/github/Princesso/Send-IT?branch=develop)
-[![Maintainability](https://api.codeclimate.com/v1/badges/a99a88d28ad37a79dbf6/maintainability)](https://codeclimate.com/github/Princesso/Send-IT/maintainability)
-[![Test Coverage](https://api.codeclimate.com/v1/badges/a99a88d28ad37a79dbf6/test_coverage)](https://codeclimate.com/github/Princesso/Send-IT/test_coverage)
 
 # Send-IT
 SendIT is a courier service that helps users deliver parcels to different destinations. SendIT provides courier quotes based on weight categories.
+
+This project was built as part of a software engineering bootcamp.
 
 ## Features
 * There are two types of users: admin and regular user.
@@ -23,11 +22,6 @@ SendIT is a courier service that helps users deliver parcels to different destin
 ## Link to GitHub pages
 
 https://princesso.github.io/Send-IT/UI/index.html
-
-## Link to API endpoints 
-
-https://sendit-it.herokuapp.com/
-
 
 ## API endpoints
 
