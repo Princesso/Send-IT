@@ -41,6 +41,8 @@ const config = Object.freeze({
   bodyLimit: process.env.BODY_LIMIT || '100kb',
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   sendGridKey: process.env.SENDGRID_API_KEY || process.env.sendGridKey,
+  // Sender address, which must be a verified SendGrid sender. No default.
+  mailFrom: process.env.MAIL_FROM,
 });
 
 export default config;
