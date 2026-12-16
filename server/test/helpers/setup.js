@@ -34,7 +34,7 @@ const insertUser = async (user) => {
     `INSERT INTO users (firstname, lastname, email, username, registered, isadmin, password)
      VALUES ($1, $2, $3, $4, NOW(), $5, $6) RETURNING id`,
     [user.firstname, user.lastname, user.email, user.username, user.isAdmin,
-      Helper.hashPassword(user.password)]
+      await Helper.hashPassword(user.password)]
   );
   user.id = rows[0].id;
 };

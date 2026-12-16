@@ -5,10 +5,10 @@ import config from '../config'
 
 const Helper = {
   hashPassword(password) {
-    return bcrypt.hashSync(password, bcrypt.genSaltSync(8))
+    return bcrypt.hash(password, config.bcryptRounds)
   },
   comparePassword(hashPassword, password) {
-    return bcrypt.compareSync(password, hashPassword);
+    return bcrypt.compare(password, hashPassword);
   },
   isValidEmail(email) {
     return /\S+@\S+\.\S+/.test(email);

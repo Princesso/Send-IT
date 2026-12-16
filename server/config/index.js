@@ -29,6 +29,7 @@ const config = Object.freeze({
     algorithm: 'HS256',
     expiresIn: process.env.JWT_EXPIRES_IN || '1d',
   }),
+  bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   sendGridKey: process.env.SENDGRID_API_KEY || process.env.sendGridKey,
 });
 

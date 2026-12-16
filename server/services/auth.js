@@ -26,7 +26,7 @@ const AuthService = {
         username: body.username,
         registered: new Date(),
         isAdmin: false,
-        password: Helper.hashPassword(body.password),
+        password: await Helper.hashPassword(body.password),
       })
     } catch (error) {
       if (error.code === UNIQUE_VIOLATION) {
@@ -45,7 +45,7 @@ const AuthService = {
     if (!user) {
       throw HttpError.badRequest('An error occured while trying to log you in Check your details again')
     }
-    if (!Helper.comparePassword(user.password, body.password)) {
+    if (!(await Helper.comparePassword(user.password, body.password))) {
       throw HttpError.badRequest('The credentials you provided are incorrect')
     }
     return Helper.generateToken({

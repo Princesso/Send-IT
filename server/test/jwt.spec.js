@@ -61,6 +61,12 @@ describe('JWT handling', () => {
     expect((await api().get('/api/v1/parcels').set('Authorization', bearer(adminToken))).status).to.equal(403)
   })
 
+  it('hashes passwords with bcrypt at cost 12 or more', async () => {
+    const { rows } = await query('SELECT password FROM users WHERE email = $1', [fixtures.user.email])
+    const [, , cost] = rows[0].password.split('$')
+    expect(Number(cost)).to.be.at.least(12)
+  })
+
   it('does not accept tokens in the query string', async () => {
     const res = await api().get(`/api/v1/parcels?token=${encodeURIComponent(bearer(token))}`)
     expect(res).to.have.status(403)
