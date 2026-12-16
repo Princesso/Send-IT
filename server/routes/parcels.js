@@ -1,9 +1,11 @@
 import express from 'express'
 import parcelController from '../controllers/ParcelsController'
 import { authenticate, requireAdmin } from '../middleware/auth'
+import validateId from '../middleware/validateId'
 
 const router = express.Router()
 router.use(express.json())
+router.param('id', validateId)
 router.use(authenticate)
 
 router.get('/', parcelController.getAll)

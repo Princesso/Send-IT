@@ -29,6 +29,21 @@ describe('Security', () => {
     })
   })
 
+  describe('input validation', () => {
+    ['abc', '0', '-1', '1 OR 1=1', "1'; DROP TABLE parcels;--", '99999999999'].forEach((id) => {
+      it(`rejects the parcel id ${JSON.stringify(id)} with 400`, async () => {
+        const res = await api().get(`/api/v1/parcels/${encodeURIComponent(id)}`).set('Authorization', bearer(userToken))
+        expect(res).to.have.status(400)
+        expect(res.body.error).to.equal('id must be a positive integer')
+      })
+    })
+
+    it('rejects a non-numeric user id with 400', async () => {
+      const res = await api().get('/api/v1/users/abc').set('Authorization', bearer(adminToken))
+      expect(res).to.have.status(400)
+    })
+  })
+
   describe('user data exposure', () => {
     it('never returns password hashes from the users list', async () => {
       const res = await api().get('/api/v1/users').set('Authorization', bearer(adminToken))
