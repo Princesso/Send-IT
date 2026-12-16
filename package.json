@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "nyc ./node_modules/.bin/mocha --timeout 100000 --require @babel/register --require @babel/polyfill server/test --file server/test/helpers/setup.js --exit || true",
+    "test": "mocha --timeout 10000 --require @babel/register --require @babel/polyfill --file server/test/helpers/setup.js server/test --exit",
     "start": "babel-node server/app.js",
     "dev": "webpack-dev-server --mode development --open",
     "start:prod": "node dist/app.prod.js",
