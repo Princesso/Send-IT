@@ -1,5 +1,4 @@
 import ParcelsRepository from '../repositories/parcels'
-import dotenv from 'dotenv'
 import Helper from '../helpers/helper'
 import {
   createParcelsSchema,
@@ -9,7 +8,6 @@ import {
   changeStatusSchema
 } from '../helpers/validator'
 
-dotenv.config();
 
 class Parcels {
   static create(req, res) {

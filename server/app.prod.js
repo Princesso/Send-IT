@@ -10,6 +10,8 @@ let app = express();
 import parcelRoute from './routes/parcels'
 import userRoute from './routes/users'
 import authRoute from './routes/auth'
+import config from './config'
+import migrate from './db/schema'
 
 app.set('views', path.join(__dirname, 'views'));
 
@@ -44,7 +46,9 @@ app.use(function (err, req, res, next) {
   res.status(500).send('Something broke!')
 })
 
-const port = process.env.PORT || 4000;
+const port = config.port;
+
+migrate().catch((error) => console.error('Could not create database tables:', error.message));
 
 const server = app.listen(port, () => console.log(`app Running on ${port}`));
 

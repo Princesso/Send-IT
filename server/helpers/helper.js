@@ -1,9 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import dotenv from 'dotenv'
 import sgMail from '@sendgrid/mail'
-
-dotenv.config();
+import config from '../config'
 
 const Helper = {
   hashPassword(password) {
@@ -18,12 +16,12 @@ const Helper = {
   generateToken(payload) {
     const token = jwt.sign(
       payload,
-      process.env.SECRET, { expiresIn: '20d' }
+      config.jwt.secret, { expiresIn: '20d' }
     );
     return token;
   },
   sendEmail() {
-     sgMail.setApiKey(process.env.sendGridKey);
+     sgMail.setApiKey(config.sendGridKey);
      const mail = {
        to: "sannimicheal.se@gmail.com",
        from: 'Send-IT <egbunaoluebube@gmail.com',

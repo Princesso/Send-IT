@@ -1,8 +1,5 @@
-import db from '../config'
 import jwt from 'jsonwebtoken'
-import dotenv from 'dotenv'
-
-dotenv.config();
+import config from '../config'
 
 class Auth {
   static verifyToken (req, res, next) {
@@ -12,7 +9,7 @@ class Auth {
       const bearerToken = bearerArray[1]
       req.token = bearerToken
 
-      jwt.verify(req.token, process.env.SECRET, (err, data) => {
+      jwt.verify(req.token, config.jwt.secret, (err, data) => {
         if (err) {
           res.status(403).send("You cannot access this page because you require a token to access it")
         } else {

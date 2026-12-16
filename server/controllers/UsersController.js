@@ -1,13 +1,11 @@
 import Users from '../repositories/users'
 import Parcels from '../repositories/parcels'
-import dotenv from 'dotenv'
 import Helper from '../helpers/helper'
 import {
   signUpSchema,
   loginSchema
 } from '../helpers/validator'
 
-dotenv.config();
 
 class User {
   static signup(req, res) {
