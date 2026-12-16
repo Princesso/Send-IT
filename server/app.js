@@ -1,6 +1,7 @@
 import express from 'express'
 import bodyParser from 'body-parser'
 import cors from 'cors'
+import helmet from 'helmet'
 import swagger from 'swagger-ui-express'
 import swaggerDocument from '../swagger.js'
 import parcelRoute from './routes/parcels'
@@ -15,6 +16,19 @@ import { errorHandler, notFound } from './middleware/errorHandler'
  */
 export const createApp = () => {
   const app = express()
+
+  app.disable('x-powered-by')
+  // Security headers. Swagger UI at /docs needs inline scripts and styles.
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        'script-src': ["'self'", "'unsafe-inline'"],
+        'style-src': ["'self'", "'unsafe-inline'", 'https:'],
+        'img-src': ["'self'", 'data:', 'https:'],
+      },
+    },
+  }))
 
   app.use(bodyParser.urlencoded({ extended: false }))
 
