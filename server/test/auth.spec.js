@@ -47,7 +47,7 @@ describe ('Authentication Tests', () => {
             res.should.have.status(409);
             res.should.be.json;
             res.body.should.have.property('status');
-            res.body.should.have.property('message');
+            res.body.should.have.property('error');
             done();
           });
     });
