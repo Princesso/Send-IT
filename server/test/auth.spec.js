@@ -3,6 +3,7 @@ import chaiHttp from 'chai-http'
 import app from '../app'
 import { fixtures } from './helpers/setup'
 
+chai.should()
 chai.use(chaiHttp)
 
 describe ('Authentication Tests', () => {
@@ -49,7 +50,4 @@ describe ('Authentication Tests', () => {
           });
     });
   });
-})
-describe('something', () => {
-  true.should.be.true
 })
