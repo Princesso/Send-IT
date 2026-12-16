@@ -37,7 +37,10 @@ class User {
       res.status(200).json({"status":200,"message":"User saved successfully"})
     })
     .catch((error)=>{
-      console.log(error)
+      if (error.code === '23505') {
+        return res.status(409).json({"status": 409, "message": "A user with this email already exists"})
+      }
+      console.error(error)
       res.status(500).json({"status": 500, "message": "An error occured while trying to save user"})
     })
   }
