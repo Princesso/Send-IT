@@ -2,6 +2,7 @@ import chai from 'chai'
 import jwt from 'jsonwebtoken'
 import { fixtures } from './helpers/setup'
 import { api, tokenFor, bearer } from './helpers/api'
+import { query } from '../db'
 
 const { expect } = chai
 const SECRET = process.env.SECRET
@@ -44,6 +45,20 @@ describe('JWT handling', () => {
     const expired = jwt.sign({ userId: fixtures.user.id, isAdmin: false, exp: Math.floor(Date.now() / 1000) - 60 }, SECRET)
     const res = await api().get('/api/v1/parcels').set('Authorization', bearer(expired))
     expect(res).to.have.status(403)
+  })
+
+  it('stops honouring admin rights as soon as they are revoked', async () => {
+    const temp = { firstname: 'Temp', lastname: 'Admin', email: 'temp-admin@sendit.test', username: 'tempadmin', password: 'temp-password-123' }
+    await api().post('/api/v1/auth/signup').send(temp)
+    await query('UPDATE users SET isadmin = TRUE WHERE email = $1', [temp.email])
+    const adminToken = await tokenFor(temp)
+    expect((await api().get('/api/v1/users').set('Authorization', bearer(adminToken))).status).to.equal(200)
+
+    await query('UPDATE users SET isadmin = FALSE WHERE email = $1', [temp.email])
+    expect((await api().get('/api/v1/users').set('Authorization', bearer(adminToken))).status).to.equal(403)
+
+    await query('DELETE FROM users WHERE email = $1', [temp.email])
+    expect((await api().get('/api/v1/parcels').set('Authorization', bearer(adminToken))).status).to.equal(403)
   })
 
   it('does not accept tokens in the query string', async () => {
