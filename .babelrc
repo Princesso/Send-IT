@@ -3,11 +3,12 @@
       "@babel/preset-env",
       "@babel/react"
   ],
-  "env": {
-    "test": {
-      "plugins": [
-        "istanbul"
+  "overrides": [
+    {
+      "test": ["./server", "./swagger.js"],
+      "presets": [
+        ["@babel/preset-env", { "targets": { "node": "22" } }]
       ]
     }
-  }
+  ]
 }

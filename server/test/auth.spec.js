@@ -2,6 +2,7 @@ import Auth from '../controllers/UsersController'
 import chai from 'chai'
 import chaiHttp from 'chai-http'
 import app from '../app'
+import { fixtures } from './helpers/setup'
 
 let should = chai.should();
 chai.use(chaiHttp)
@@ -15,8 +16,8 @@ describe ('Authentication Tests', () => {
   describe('/POST login to the application', () => {
     it('return a token and a message', (done) => {
       let loginData = {
-       email: "egbunaoluebube@gmail.com",
-       password: "princess"
+       email: fixtures.user.email,
+       password: fixtures.user.password
       };
       chai.request(app)
           .post('/api/v1/auth/login')
@@ -35,7 +36,7 @@ describe ('Authentication Tests', () => {
       let loginData = {
         firstname: "Udum",
         lastname: "Ngozi",
-        email: "udumNgozi@gmail.com",
+        email: fixtures.user.email,
         username: "udungozi.123",
         password: "princess"
       };
@@ -43,10 +44,10 @@ describe ('Authentication Tests', () => {
           .post('/api/v1/auth/signup')
           .send(loginData)
           .end((err, res) => {
-            res.should.have.status(400);
+            res.should.have.status(409);
             res.should.be.json;
             res.body.should.have.property('status');
-            res.body.should.have.property('message');
+            res.body.should.have.property('error');
             done();
           });
     });

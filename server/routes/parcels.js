@@ -1,16 +1,19 @@
 import express from 'express'
 import parcelController from '../controllers/ParcelsController'
-import Auth from '../middleware/auth'
+import { authenticate, requireAdmin } from '../middleware/auth'
+import validateId from '../middleware/validateId'
 
-let router = express.Router();
+const router = express.Router()
 router.use(express.json())
+router.param('id', validateId)
+router.use(authenticate)
 
-router.get('/',Auth.verifyToken, parcelController.getAll)
-router.get('/:id',Auth.verifyToken, parcelController.getOne)
-router.post('/',Auth.verifyToken, parcelController.create)
-router.patch('/:id/cancel',Auth.verifyToken, parcelController.cancel)
-router.patch('/:id/destination',Auth.verifyToken, parcelController.changeDestination)
-router.patch('/:id/currentlocation',Auth.verifyToken, parcelController.changeCurrentLocation)
-router.patch('/:id/status',Auth.verifyToken, parcelController.changeStatus)
+router.get('/', parcelController.getAll)
+router.get('/:id', parcelController.getOne)
+router.post('/', parcelController.create)
+router.patch('/:id/cancel', parcelController.cancel)
+router.patch('/:id/destination', parcelController.changeDestination)
+router.patch('/:id/currentlocation', requireAdmin, parcelController.changeCurrentLocation)
+router.patch('/:id/status', requireAdmin, parcelController.changeStatus)
 
-export default router;
+export default router

@@ -1,13 +1,17 @@
 import express from 'express'
-import Auth from '../middleware/auth'
-import UsersFromDatabase from '../controllers/UsersController'
+import { authenticate, requireAdmin } from '../middleware/auth'
+import validateId from '../middleware/validateId'
+import UsersController from '../controllers/UsersController'
 
-let router = express.Router();
+const router = express.Router()
 router.use(express.json())
+router.param('id', validateId)
+// Every users endpoint is admin-only.
+router.use(authenticate, requireAdmin)
 
-router.get('/', Auth.verifyToken,UsersFromDatabase.getAll);
-router.get('/:id',Auth.verifyToken,UsersFromDatabase.getOne);
-router.get('/:id/parcels',Auth.verifyToken,UsersFromDatabase.getUserParcels )
-router.post('/:id/makeadmin',Auth.verifyToken,UsersFromDatabase.makeAdmin)
+router.get('/', UsersController.getAll)
+router.get('/:id', UsersController.getOne)
+router.get('/:id/parcels', UsersController.getUserParcels)
+router.post('/:id/makeadmin', UsersController.makeAdmin)
 
-export default router;
+export default router

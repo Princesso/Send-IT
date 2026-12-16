@@ -19,13 +19,13 @@ describe ('Validator', () => {
       lastname: "Ugochi",
       email: "uta@g.ch",
       username: "user",
-      password: "pass"
+      password: "password-123"
     }
   
     describe('when the sign up data meet require specifications', () => {
       it('returns false', (done) => {
         const fieldErrorFound = signUpSchema(signupData)
-        expect(fieldErrorFound).to.not.be.equal(true)
+        expect(fieldErrorFound).to.be.undefined
         done()
       })
     })
@@ -57,7 +57,7 @@ describe ('Validator', () => {
     describe('when the login data meet require specifications', () => {
       it('returns false', (done) => {
         const fieldErrorFound = loginSchema(loginData)
-        expect(fieldErrorFound).to.not.be.equal(true)
+        expect(fieldErrorFound).to.be.undefined
         done()
       })
     })
@@ -88,7 +88,7 @@ describe ('Validator', () => {
     describe('when the create parcels data meet require specifications', () => {
       it('returns false', (done) => {
         const fieldErrorFound = createParcelsSchema(parcelData)
-        expect(fieldErrorFound).to.not.be.equal(true)
+        expect(fieldErrorFound).to.be.undefined
         done()
       })
     })
@@ -120,7 +120,7 @@ describe ('Validator', () => {
     describe('when the destination field meet require specifications', () => {
       it('returns false', (done) => {
         const fieldErrorFound = destinationSchema(destinationData)
-        expect(fieldErrorFound).to.not.be.equal(true)
+        expect(fieldErrorFound).to.be.undefined
         done()
       })
     })
@@ -143,7 +143,7 @@ describe ('Validator', () => {
     describe('when the current location fields meet require specifications', () => {
       it('returns false', (done) => {
         const fieldErrorFound = currentLocationSchema(locationData)
-        expect(fieldErrorFound).to.not.be.equal(true)
+        expect(fieldErrorFound).to.be.undefined
         done()
       })
     })
@@ -166,7 +166,7 @@ describe ('Validator', () => {
     describe('when the toAddress fields meet require specifications', () => {
       it('returns false', (done) => {
         const fieldErrorFound = destinationSchema(destinationData)
-        expect(fieldErrorFound).to.not.be.equal(true)
+        expect(fieldErrorFound).to.be.undefined
         done()
       })
     })
@@ -189,7 +189,7 @@ describe ('Validator', () => {
     describe('when the status field meet require specifications', () => {
       it('returns false', (done) => {
         const fieldErrorFound = changeStatusSchema(statusData)
-        expect(fieldErrorFound).to.not.be.equal(true)
+        expect(fieldErrorFound).to.be.undefined
         done()
       })
     })
@@ -204,4 +204,35 @@ describe ('Validator', () => {
     })
   })
 
+
+  describe('stricter field rules', () => {
+    const signupData = { firstname: 'Ada', lastname: 'Obi', email: 'ada@example.com', username: 'ada', password: 'password-123' }
+
+    it('requires passwords of at least 8 characters', () => {
+      expect(signUpSchema({ ...signupData, password: 'short' })).to.equal('password is invalid')
+    })
+
+    it('rejects names longer than the database column', () => {
+      expect(signUpSchema({ ...signupData, firstname: 'a'.repeat(31) })).to.equal('firstname is invalid')
+    })
+
+    it('rejects non-string values', () => {
+      expect(signUpSchema({ ...signupData, email: ['ada@example.com'] })).to.equal('email is invalid')
+      expect(loginSchema({ email: 'ada@example.com', password: { $ne: '' } })).to.equal('password is invalid')
+    })
+
+    const parcel = { placedBy: 1, weight: 2, fromAddress: 'Yaba', toAddress: 'Wuse', currentLocation: 'Yaba' }
+
+    it('requires a positive numeric weight', () => {
+      expect(createParcelsSchema(parcel)).to.be.undefined
+      expect(createParcelsSchema({ ...parcel, weight: '2.5' })).to.be.undefined
+      ;['abc', -1, 0, 'Infinity', 1e9].forEach((weight) => {
+        expect(createParcelsSchema({ ...parcel, weight })).to.equal('weight is invalid')
+      })
+    })
+
+    it('only accepts "delivered" as a new status', () => {
+      expect(changeStatusSchema({ status: 'canceled' })).to.equal('status is invalid')
+    })
+  })
 })

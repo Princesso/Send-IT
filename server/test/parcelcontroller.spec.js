@@ -25,7 +25,7 @@ describe ('Parcel delivery order operations test', () => {
             res.should.have.status(403);
             res.should.be.json;
             res.body.should.have.property('status');
-            res.body.should.have.property('message');
+            res.body.should.have.property('error');
             done();
           });
     });
@@ -38,7 +38,7 @@ describe ('Parcel delivery order operations test', () => {
             res.should.have.status(403);
             res.should.be.json;
             res.body.should.have.property('status');
-            res.body.should.have.property('message');
+            res.body.should.have.property('error');
             done();
           });
     });
@@ -51,7 +51,7 @@ describe ('Parcel delivery order operations test', () => {
             res.should.have.status(403);
             res.should.be.json;
             res.body.should.have.property('status');
-            res.body.should.have.property('message');
+            res.body.should.have.property('error');
             done();
           });
     });
@@ -64,7 +64,7 @@ describe ('Parcel delivery order operations test', () => {
             res.should.have.status(403);
             res.should.be.json;
             res.body.should.have.property('status');
-            res.body.should.have.property('message');
+            res.body.should.have.property('error');
             done();
           });
     });
@@ -79,7 +79,7 @@ describe ('Parcel delivery order operations test', () => {
             res.should.have.status(403);
             res.should.be.json;
             res.body.should.have.property('status');
-            res.body.should.have.property('message');
+            res.body.should.have.property('error');
             done();
           });
     });
@@ -94,7 +94,7 @@ describe ('Parcel delivery order operations test', () => {
             res.should.have.status(403);
             res.should.be.json;
             res.body.should.have.property('status');
-            res.body.should.have.property('message');
+            res.body.should.have.property('error');
             done();
           });
     });
@@ -109,7 +109,7 @@ describe ('Parcel delivery order operations test', () => {
             res.should.have.status(403);
             res.should.be.json;
             res.body.should.have.property('status');
-            res.body.should.have.property('message');
+            res.body.should.have.property('error');
             done();
           });
     });
