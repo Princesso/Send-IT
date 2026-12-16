@@ -61,7 +61,7 @@ const ParcelsRepository = {
 
   async changeCurrentLocation(id, currentLocation) {
     const { rows } = await query(
-      'UPDATE parcels SET toaddress = $1 WHERE id = $2 RETURNING *',
+      'UPDATE parcels SET currentlocation = $1 WHERE id = $2 RETURNING *',
       [currentLocation, id]
     );
     return rows[0];

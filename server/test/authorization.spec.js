@@ -74,6 +74,8 @@ describe('Authorisation', () => {
       const res = await api().patch(`/api/v1/parcels/${parcel.id}/currentlocation`)
         .set('Authorization', bearer(adminToken)).send({ currentLocation: 'Ibadan' })
       expect(res).to.have.status(200)
+      expect(res.body.data.currentlocation).to.equal('Ibadan')
+      expect(res.body.data.toaddress).to.equal(parcel.toaddress)
     })
   })
 })
