@@ -9,7 +9,7 @@
     "dev": "webpack-dev-server --mode development --open",
     "start:prod": "node dist/app.prod.js",
     "start:prod1": "node dist/server/app.prod.js",
-    "build": "babel server -d dist",
+    "build": "babel server -d dist --delete-dir-on-start --ignore 'server/test/**'",
     "test:coverage": "c8 --reporter=text --reporter=lcov --include='server/**' --exclude='server/test/**' npm test"
   },
   "keywords": [],
