@@ -30,15 +30,29 @@ const statements = [
     )`,
 ];
 
-/**
- * Create the tables if they do not exist yet. Safe to run on every start.
- */
-const migrate = async () => {
+const run = async () => {
   // Run sequentially: parcels references users.
   for (const statement of statements) {
     // eslint-disable-next-line no-await-in-loop
     await query(statement);
   }
+};
+
+let migration;
+
+/**
+ * Create the tables if they do not exist yet. Safe to call many times: the
+ * statements run once per process, so concurrent callers cannot race each
+ * other on CREATE TABLE.
+ */
+const migrate = () => {
+  if (!migration) {
+    migration = run().catch((error) => {
+      migration = undefined;
+      throw error;
+    });
+  }
+  return migration;
 };
 
 export default migrate;
