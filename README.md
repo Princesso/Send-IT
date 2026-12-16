@@ -31,7 +31,7 @@ https://sendit-it.herokuapp.com/
 
 ## API endpoints
 
-* View all parcel delivery ordes: /api/v1/parcels
+* View all parcel delivery orders: /api/v1/parcels
 * View one parcel delivery order: /api/v1/parcels/<id>
 * Cancel a parcel delivery order: /api/v1/parcels/<id>/cancel
 * View all users:                 /api/v1/users
