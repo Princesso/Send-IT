@@ -38,7 +38,8 @@ class Parcels {
       }
     })
     .catch((error) => {
-      res.status(500).json({ "status": res.statusCode, "error": `An error occured while trying to save your order ${error}`})
+      console.error(error)
+      res.status(500).json({ "status": 500, "error": 'An error occured while trying to save your order'})
     })
   }
 
