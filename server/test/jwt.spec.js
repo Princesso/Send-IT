@@ -1,0 +1,53 @@
+import chai from 'chai'
+import jwt from 'jsonwebtoken'
+import { fixtures } from './helpers/setup'
+import { api, tokenFor, bearer } from './helpers/api'
+
+const { expect } = chai
+const SECRET = process.env.SECRET
+
+describe('JWT handling', () => {
+  let token
+
+  before(async () => {
+    token = await tokenFor(fixtures.user)
+  })
+
+  it('accepts a valid bearer token', async () => {
+    const res = await api().get('/api/v1/parcels').set('Authorization', bearer(token))
+    expect(res.status).to.be.oneOf([200, 204])
+  })
+
+  it('signs tokens with HS256', () => {
+    expect(jwt.decode(token, { complete: true }).header.alg).to.equal('HS256')
+  })
+
+  it('rejects unsigned "alg: none" tokens', async () => {
+    const forged = jwt.sign({ userId: fixtures.admin.id, isAdmin: true }, null, { algorithm: 'none' })
+    const res = await api().get('/api/v1/users').set('Authorization', bearer(forged))
+    expect(res).to.have.status(403)
+    expect(res).to.be.json
+  })
+
+  it('rejects tokens signed with another secret', async () => {
+    const forged = jwt.sign({ userId: fixtures.admin.id, isAdmin: true }, 'not-the-secret')
+    const res = await api().get('/api/v1/users').set('Authorization', bearer(forged))
+    expect(res).to.have.status(403)
+  })
+
+  it('rejects expired tokens', async () => {
+    const expired = jwt.sign({ userId: fixtures.user.id, isAdmin: false, exp: Math.floor(Date.now() / 1000) - 60 }, SECRET)
+    const res = await api().get('/api/v1/parcels').set('Authorization', bearer(expired))
+    expect(res).to.have.status(403)
+  })
+
+  it('does not accept tokens in the query string', async () => {
+    const res = await api().get(`/api/v1/parcels?token=${encodeURIComponent(bearer(token))}`)
+    expect(res).to.have.status(403)
+  })
+
+  it('requires the Bearer scheme', async () => {
+    const res = await api().get('/api/v1/parcels').set('Authorization', token)
+    expect(res).to.have.status(403)
+  })
+})

@@ -16,7 +16,7 @@ const Helper = {
   generateToken(payload) {
     const token = jwt.sign(
       payload,
-      config.jwt.secret, { expiresIn: '20d' }
+      config.jwt.secret, { expiresIn: '20d', algorithm: config.jwt.algorithm }
     );
     return token;
   },

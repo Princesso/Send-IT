@@ -1,27 +1,25 @@
 import jwt from 'jsonwebtoken'
 import config from '../config'
+import HttpError from '../errors/HttpError'
 
-class Auth {
-  static verifyToken (req, res, next) {
-    const bearerHeader = req.headers['authorization'] || req.query.token;
-    if (typeof bearerHeader !== 'undefined') {
-      const bearerArray = bearerHeader.split(" ")
-      const bearerToken = bearerArray[1]
-      req.token = bearerToken
+const BEARER = /^Bearer\s+(\S+)$/i
 
-      jwt.verify(req.token, config.jwt.secret, (err, data) => {
-        if (err) {
-          res.status(403).send("You cannot access this page because you require a token to access it")
-        } else {
-            req.user = data.userId,
-            req.adminStatus = data.isAdmin
-            next()
-          }
-        })
-      } else {
-        res.status(403).json({"status":403, "message":"Forbidden"})
-      }
-  }
+/**
+ * Require a valid "Authorization: Bearer <jwt>" header. Tokens in the query
+ * string are not accepted (they leak into logs and browser history), and only
+ * HS256-signed tokens verify, so "alg: none" or algorithm-confusion tokens
+ * are rejected.
+ */
+export const authenticate = (req, res, next) => {
+  const match = BEARER.exec(req.headers.authorization || '')
+  if (!match) return next(HttpError.forbidden('Forbidden'))
+
+  jwt.verify(match[1], config.jwt.secret, { algorithms: [config.jwt.algorithm] }, (err, data) => {
+    if (err) return next(HttpError.forbidden('Invalid or expired token'))
+    req.user = data.userId
+    req.adminStatus = data.isAdmin
+    next()
+  })
 }
 
-export default Auth;
+export default { verifyToken: authenticate }

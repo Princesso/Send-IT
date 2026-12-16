@@ -26,6 +26,7 @@ const config = Object.freeze({
   databaseUrl: process.env.DATABASE_URL,
   jwt: Object.freeze({
     secret: process.env.SECRET,
+    algorithm: 'HS256',
   }),
   sendGridKey: process.env.SENDGRID_API_KEY || process.env.sendGridKey,
 });
