@@ -1,12 +1,9 @@
-import Auth from '../controllers/UsersController'
 import chai from 'chai'
 import chaiHttp from 'chai-http'
 import app from '../app'
 import { fixtures } from './helpers/setup'
 
-let should = chai.should();
 chai.use(chaiHttp)
-const request = chai.request(app)
 
 describe ('Authentication Tests', () => {
   afterEach((done) => {
@@ -15,7 +12,7 @@ describe ('Authentication Tests', () => {
   });
   describe('/POST login to the application', () => {
     it('return a token and a message', (done) => {
-      let loginData = {
+      const loginData = {
        email: fixtures.user.email,
        password: fixtures.user.password
       };
@@ -33,7 +30,7 @@ describe ('Authentication Tests', () => {
   });
   describe('/POST signup already existing user', () => {
     it('should not be successful', (done) => {
-      let loginData = {
+      const loginData = {
         firstname: "Udum",
         lastname: "Ngozi",
         email: fixtures.user.email,

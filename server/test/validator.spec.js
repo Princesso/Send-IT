@@ -8,13 +8,12 @@ import {
   changeStatusSchema
 } from '../helpers/validator'
 
-let should = chai.should();
-let expect = chai.expect;
+const expect = chai.expect;
 
 describe ('Validator', () => {
 
   describe('validate signup function', () => {
-    let signupData = {
+    const signupData = {
       firstname: "Ada",
       lastname: "Ugochi",
       email: "uta@g.ch",
@@ -49,7 +48,7 @@ describe ('Validator', () => {
   })
 
   describe('validate login function', () => {
-    let loginData = {
+    const loginData = {
       email: "uta@g.ch",
       password: "pass"
     }
@@ -113,7 +112,7 @@ describe ('Validator', () => {
   })
 
   describe('validate change destination function', () => {
-    let destinationData = {
+    const destinationData = {
       toAddress: 'onitsha',
     }
   
@@ -136,7 +135,7 @@ describe ('Validator', () => {
   })
 
   describe('validate current location function', () => {
-    let locationData = {
+    const locationData = {
       currentLocation: 'onitsha',
     }
   
@@ -159,7 +158,7 @@ describe ('Validator', () => {
   })
 
   describe('validate change destination function', () => {
-    let destinationData = {
+    const destinationData = {
       toAddress: 'onitsha',
     }
   
@@ -182,7 +181,7 @@ describe ('Validator', () => {
   })
 
   describe('validate change status function', () => {
-    let statusData = {
+    const statusData = {
       status: 'delivered',
     }
   

@@ -33,7 +33,7 @@ const statements = [
 const run = async () => {
   // Run sequentially: parcels references users.
   for (const statement of statements) {
-    // eslint-disable-next-line no-await-in-loop
+     
     await query(statement);
   }
 };

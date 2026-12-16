@@ -47,7 +47,7 @@ export const resetDatabase = async () => {
   await migrate();
   await query('TRUNCATE parcels, users RESTART IDENTITY CASCADE');
   for (const user of Object.values(fixtures)) {
-    // eslint-disable-next-line no-await-in-loop
+     
     await insertUser(user);
   }
 };

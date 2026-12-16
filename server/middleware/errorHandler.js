@@ -19,7 +19,7 @@ export const notFound = (req, res) => {
  * anything else is logged on the server and returned as a generic 500, so
  * stack traces and database details never reach the client.
  */
-// eslint-disable-next-line no-unused-vars
+ 
 export const errorHandler = (err, req, res, next) => {
   if (err instanceof HttpError) {
     return res.status(err.status).json({ status: err.status, error: err.message });

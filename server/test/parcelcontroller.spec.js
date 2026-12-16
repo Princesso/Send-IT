@@ -1,11 +1,8 @@
-import Parcel from '../controllers/ParcelsController'
 import chai from 'chai'
 import chaiHttp from 'chai-http'
 import app from '../app'
 
-let should = chai.should();
 chai.use(chaiHttp)
-const request = chai.request(app)
 
 describe ('Parcel delivery order operations test', () => {
   afterEach((done) => {
@@ -13,7 +10,7 @@ describe ('Parcel delivery order operations test', () => {
   });
   describe('/POST create a new parcel delivery order', () => {
     it('should not be successful if there is no header token provided', (done) => {
-      let newParcel = {
+      const newParcel = {
         weight: 5,
         fromAddress: "Testgood",
         toAddress: "Obanikoro"

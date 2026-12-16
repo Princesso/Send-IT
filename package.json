@@ -9,7 +9,8 @@
     "dev": "webpack-dev-server --mode development --open",
     "start:prod": "node dist/server.js",
     "build": "babel server -d dist --delete-dir-on-start --ignore 'server/test/**'",
-    "test:coverage": "c8 --reporter=text --reporter=lcov --include='server/**' --exclude='server/test/**' npm test"
+    "test:coverage": "c8 --reporter=text --reporter=lcov --include='server/**' --exclude='server/test/**' npm test",
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
@@ -21,9 +22,11 @@
     "@babel/core": "^7.2.2",
     "@babel/preset-env": "^7.2.3",
     "@babel/preset-react": "^7.0.0",
+    "@eslint/js": "^9.39.5",
     "babel-loader": "^8.0.5",
     "c8": "^10.1.3",
-    "eslint": "^5.9.0",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
     "html-webpack-plugin": "^3.2.0",
     "should": "^13.2.3",
     "webpack": "^4.28.4",
@@ -36,7 +39,6 @@
     "@babel/register": "^7.0.0",
     "@sendgrid/mail": "^6.3.1",
     "assert": "^1.4.1",
-    "babel-eslint": "^10.0.1",
     "bcryptjs": "^2.4.3",
     "chai": "^4.2.0",
     "chai-http": "^4.2.0",
@@ -52,5 +54,10 @@
     "react-dom": "^16.7.0",
     "styled-components": "^4.1.3",
     "swagger-ui-express": "^4.0.1"
+  },
+  "overrides": {
+    "object.getownpropertydescriptors": {
+      "es-abstract": "1.13.0"
+    }
   }
 }
