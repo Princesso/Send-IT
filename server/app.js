@@ -1,6 +1,6 @@
 import express from 'express'
-import bodyParser from 'body-parser'
 import cors from 'cors'
+import config from './config'
 import helmet from 'helmet'
 import swagger from 'swagger-ui-express'
 import swaggerDocument from '../swagger.js'
@@ -30,22 +30,17 @@ export const createApp = () => {
     },
   }))
 
-  app.use(bodyParser.urlencoded({ extended: false }))
+  // Limit request bodies; oversized bodies get a JSON 413 from the error handler.
+  app.use(express.json({ limit: config.bodyLimit }))
+  app.use(express.urlencoded({ extended: false, limit: config.bodyLimit }))
 
-  app.use(
-    cors({
-      origin: '*',
-      methods: 'GET, HEAD, PUT, PATCH, POST, DELETE, OPTIONS',
-      preflightContinue: false,
-      optionsSuccessStatus: 204
-    })
-  )
-
-  app.all('/*', (req, res, next) => {
-    res.header('Access-Control-Allow-Origin', '*')
-    res.header('Access-Control-Allow-Headers', 'X-Requested-With')
-    next()
-  })
+  const allowAnyOrigin = config.corsOrigins.includes('*')
+  app.use(cors({
+    origin: allowAnyOrigin ? '*' : config.corsOrigins,
+    methods: 'GET, HEAD, PUT, PATCH, POST, DELETE, OPTIONS',
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    optionsSuccessStatus: 204,
+  }))
 
   app.use('/api/v1/auth', authRoute)
   app.use('/api/v1/parcels', parcelRoute)

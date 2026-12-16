@@ -36,6 +36,9 @@ const config = Object.freeze({
       ? Number(process.env.AUTH_RATE_LIMIT_MAX)
       : (env === 'test' ? 0 : 20),
   }),
+  // Comma-separated list of allowed browser origins, or '*' (the default).
+  corsOrigins: (process.env.CORS_ORIGINS || '*').split(',').map((o) => o.trim()).filter(Boolean),
+  bodyLimit: process.env.BODY_LIMIT || '100kb',
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   sendGridKey: process.env.SENDGRID_API_KEY || process.env.sendGridKey,
 });
