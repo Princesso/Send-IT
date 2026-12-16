@@ -1,4 +1,4 @@
-[![Build Status](https://travis-ci.org/Princesso/Send-IT.png?branch=develop)](https://travis-ci.org/Princesso/Send-IT)
+[![CI](https://github.com/Princesso/Send-IT/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Princesso/Send-IT/actions/workflows/ci.yml)
 [![Coverage Status](https://coveralls.io/repos/github/Princesso/Send-IT/badge.svg?branch=develop)](https://coveralls.io/github/Princesso/Send-IT?branch=develop)
 [![Maintainability](https://api.codeclimate.com/v1/badges/a99a88d28ad37a79dbf6/maintainability)](https://codeclimate.com/github/Princesso/Send-IT/maintainability)
 [![Test Coverage](https://api.codeclimate.com/v1/badges/a99a88d28ad37a79dbf6/test_coverage)](https://codeclimate.com/github/Princesso/Send-IT/test_coverage)
