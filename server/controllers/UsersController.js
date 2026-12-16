@@ -30,7 +30,7 @@ class User {
     };
     const fieldError = signUpSchema(newUser)
     if (fieldError) {
-      return res.status(500).send({'message': fieldError})
+      return res.status(400).send({'message': fieldError})
     }
     Users.create(newUser)
     .then(() => {
