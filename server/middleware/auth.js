@@ -34,4 +34,8 @@ export const authenticate = (req, res, next) => {
     .catch(next)
 }
 
-export default { verifyToken: authenticate }
+/** Allow only administrators through. Use after `authenticate`. */
+export const requireAdmin = (req, res, next) => {
+  if (!req.adminStatus) return next(HttpError.forbidden('Only Admins can access this route'))
+  next()
+}

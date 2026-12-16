@@ -40,14 +40,12 @@ const ParcelsController = {
   }),
 
   changeCurrentLocation: asyncHandler(async (req, res) => {
-    if (!req.adminStatus) return res.json({ Message: 'Only Admins can access this route' })
     const parcel = await ParcelsService.changeCurrentLocation(req.params.id, req.body)
     if (!parcel) return res.status(204).end()
     res.status(200).json({ status: 200, Message: 'The current location of the order has been updated successfully ', data: parcel })
   }),
 
   changeStatus: asyncHandler(async (req, res) => {
-    if (!req.adminStatus) return res.json({ Message: 'Only Admins can access this route' })
     const parcel = await ParcelsService.changeStatus(req.params.id, req.body)
     if (!parcel) throw HttpError.badRequest('This parcel delivery order might have been cancelled or delivered')
     res.status(200).json({ status: 200, Message: 'The status of the parcel has been changed successfully ' })
