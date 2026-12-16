@@ -5,10 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "mocha --timeout 10000 --require @babel/register --file server/test/helpers/setup.js server/test --exit",
-    "start": "babel-node server/app.js",
+    "start": "babel-node server/server.js",
     "dev": "webpack-dev-server --mode development --open",
-    "start:prod": "node dist/app.prod.js",
-    "start:prod1": "node dist/server/app.prod.js",
+    "start:prod": "node dist/server.js",
     "build": "babel server -d dist --delete-dir-on-start --ignore 'server/test/**'",
     "test:coverage": "c8 --reporter=text --reporter=lcov --include='server/**' --exclude='server/test/**' npm test"
   },
