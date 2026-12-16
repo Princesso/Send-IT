@@ -4,6 +4,9 @@ import HttpError from '../errors/HttpError'
 import { signUpSchema, loginSchema } from '../helpers/validator'
 
 const UNIQUE_VIOLATION = '23505'
+const INVALID_CREDENTIALS = 'Invalid email or password'
+// Compared against when the email is unknown, so both failures take the same time.
+const DUMMY_HASH = '$2a$12$C6UzMDM.H6dfI/f/IKcEeO5H4u5R1mRrCjHdK3d4Xb8uJb5r0bF8e'
 
 /** Registration and login. */
 const AuthService = {
@@ -42,12 +45,10 @@ const AuthService = {
       throw HttpError.badRequest('Either email or password is missing or incorrect')
     }
     const user = await Users.findByEmail(body.email)
-    if (!user) {
-      throw HttpError.badRequest('An error occured while trying to log you in Check your details again')
-    }
-    if (!(await Helper.comparePassword(user.password, body.password))) {
-      throw HttpError.badRequest('The credentials you provided are incorrect')
-    }
+    const passwordMatches = await Helper.comparePassword(user ? user.password : DUMMY_HASH, body.password)
+    // Same status and message whether the email or the password is wrong, so
+    // the endpoint cannot be used to find out which emails are registered.
+    if (!user || !passwordMatches) throw HttpError.unauthorized(INVALID_CREDENTIALS)
     return Helper.generateToken({
       email: body.email,
       userId: user.id,

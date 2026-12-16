@@ -13,6 +13,22 @@ describe('Security', () => {
     userToken = await tokenFor(fixtures.user)
   })
 
+  describe('login', () => {
+    it('gives the same answer for an unknown email and a wrong password', async () => {
+      const unknown = await api().post('/api/v1/auth/login').send({ email: 'nobody@sendit.test', password: 'whatever-123' })
+      const wrong = await api().post('/api/v1/auth/login').send({ email: fixtures.user.email, password: 'wrong-password' })
+      expect(unknown).to.have.status(401)
+      expect(wrong).to.have.status(401)
+      expect(unknown.body).to.deep.equal(wrong.body)
+    })
+
+    it('is not bypassed by SQL injection in the email field', async () => {
+      const res = await api().post('/api/v1/auth/login').send({ email: "x' OR '1'='1@x.com", password: "' OR '1'='1" })
+      expect(res.status).to.be.oneOf([400, 401])
+      expect(res.body).to.not.have.property('token')
+    })
+  })
+
   describe('user data exposure', () => {
     it('never returns password hashes from the users list', async () => {
       const res = await api().get('/api/v1/users').set('Authorization', bearer(adminToken))
